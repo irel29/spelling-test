@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="icon" href="icon-512.png">
 <title>Spelling test</title>
-<meta name="claude:search" content="A spelling practice app for Grade 3 children, made for tablets. Each child taps their name, chooses a word list, hears a word, reads it in a sentence with a blank, and types it as big letter tiles on a handwriting line, earning stars. A PIN-locked parent page adds children and school word lists and shows each child's scores and tricky words. Like a weekly spelling test or spelling bee on lined notebook paper.">
+<meta name="claude:search" content="A spelling practice app for Grade 3 children, made for tablets. Each child taps their name, chooses a level and a word list, hears a word, reads it in a sentence with a blank, and types it as big letter tiles on a handwriting line, earning stars. A PIN-locked parent page adds children and school word lists and shows each child's scores and tricky words. Like a weekly spelling test or spelling bee on lined notebook paper.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700;800&family=Andika:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -52,6 +52,13 @@ button:focus-visible{outline:4px solid var(--pencil);outline-offset:2px}
 .kid b{display:block;font-size:24px}
 .kid span{font:600 16px Lexend,sans-serif;color:var(--soft)}
 .lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.lv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 18px;border-radius:16px;background:var(--card);border:3px solid var(--line)}
+.lv b{font-size:20px}
+.lv small{font:500 14px Lexend,sans-serif;color:var(--soft)}
+.lv span{color:var(--pencil);font-size:18px;letter-spacing:2px}
+.lv[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.lv[aria-pressed=true] small{color:var(--bg)}
 .lst{text-align:left;padding:16px 18px;border-radius:16px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;gap:4px;min-height:96px}
 .lst small{font:500 14px Lexend,sans-serif;color:var(--soft)}
 .lst.school{border-color:var(--margin)}
@@ -111,13 +118,26 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 <script>
 {
 const PRESETS=[
- {name:"Vowel teams",words:[["rain","Take an umbrella, it might ___ today."],["paint","We used blue ___ for the sky."],["beach","We built a sandcastle at the ___."],["green","Grass and leaves are ___."],["night","The moon shines at ___."],["boat","The ___ floated on the lake."],["snow","Mountains are covered in ___ in winter."],["cloud","A big grey ___ covered the sun."],["house","My ___ has a red door."],["noise","The drums made a loud ___."]]},
- {name:"Tricky words",words:[["because","I wore a coat ___ it was cold."],["friend","My best ___ sits next to me."],["people","Many ___ came to the party."],["should","You ___ brush your teeth twice a day."],["would","I ___ like some water, please."],["could","She ___ swim when she was five."],["laugh","Funny jokes make me ___."],["enough","Is there ___ cake for everyone?"],["once","___ upon a time, there was a king."],["though","It was sunny, even ___ it was windy."]]},
- {name:"Word endings",words:[["stories","Grandma tells the best bedtime ___."],["babies","The ___ were sleeping in the nursery."],["boxes","We packed our toys in ___."],["wishes","She blew out the candles and made three ___."],["leaves","The ___ fell off the tree."],["stopped","The bus ___ at the red light."],["hoping","I am ___ to win the race."],["running","The dog is ___ in the park."],["happier","I feel ___ after a good sleep."],["biggest","The whale is the ___ animal in the sea."]]},
- {name:"Homophones",words:[["right","Raise your ___ hand."],["write","Please ___ your name on the paper."],["hear","Can you ___ the birds singing?"],["here","Come over ___ and sit with me."],["knew","I ___ the answer to the question."],["new","I got ___ shoes for school."],["sea","Fish live in the ___."],["see","I can ___ a rainbow!"],["which","___ book do you want to read?"],["witch","The ___ rode a broom in the story."]]},
- {name:"Compound words",words:[["birthday","Happy ___! You are nine today."],["rainbow","A ___ has seven colours."],["sometimes","I ___ walk to school."],["everything","She packed ___ in her bag."],["sunflower","The ___ grew taller than me."],["football","We play ___ after school."],["homework","I finish my ___ before dinner."],["playground","The children ran to the ___."],["butterfly","A ___ landed on the flower."],["grandmother","My ___ makes the best cookies."]]},
- {name:"Days and months",words:[["Monday","School starts again on ___."],["Friday","On ___ we have a spelling test."],["Saturday","We visit the park on ___."],["January","The year starts in ___."],["February","___ is the shortest month."],["April","It is warm in ___."],["August","Summer holidays are in ___."],["December","The year ends in ___."],["tomorrow","See you ___ morning!"],["yesterday","___ I went to the library."]]}
+ {level:1,name:"Vowel teams",words:[["rain","Take an umbrella, it might ___ today."],["paint","We used blue ___ for the sky."],["beach","We built a sandcastle at the ___."],["green","Grass and leaves are ___."],["night","The moon shines at ___."],["boat","The ___ floated on the lake."],["snow","Mountains are covered in ___ in winter."],["cloud","A big grey ___ covered the sun."],["house","My ___ has a red door."],["noise","The drums made a loud ___."]]},
+ {level:1,name:"Tricky words",words:[["because","I wore a coat ___ it was cold."],["friend","My best ___ sits next to me."],["people","Many ___ came to the party."],["should","You ___ brush your teeth twice a day."],["would","I ___ like some water, please."],["could","She ___ swim when she was five."],["laugh","Funny jokes make me ___."],["enough","Is there ___ cake for everyone?"],["once","___ upon a time, there was a king."],["though","It was sunny, even ___ it was windy."]]},
+ {level:1,name:"Word endings",words:[["stories","Grandma tells the best bedtime ___."],["babies","The ___ were sleeping in the nursery."],["boxes","We packed our toys in ___."],["wishes","She blew out the candles and made three ___."],["leaves","The ___ fell off the tree."],["stopped","The bus ___ at the red light."],["hoping","I am ___ to win the race."],["running","The dog is ___ in the park."],["happier","I feel ___ after a good sleep."],["biggest","The whale is the ___ animal in the sea."]]},
+ {level:1,name:"Homophones",words:[["right","Raise your ___ hand."],["write","Please ___ your name on the paper."],["hear","Can you ___ the birds singing?"],["here","Come over ___ and sit with me."],["knew","I ___ the answer to the question."],["new","I got ___ shoes for school."],["sea","Fish live in the ___."],["see","I can ___ a rainbow!"],["which","___ book do you want to read?"],["witch","The ___ rode a broom in the story."]]},
+ {level:1,name:"Compound words",words:[["birthday","Happy ___! You are nine today."],["rainbow","A ___ has seven colours."],["sometimes","I ___ walk to school."],["everything","She packed ___ in her bag."],["sunflower","The ___ grew taller than me."],["football","We play ___ after school."],["homework","I finish my ___ before dinner."],["playground","The children ran to the ___."],["butterfly","A ___ landed on the flower."],["grandmother","My ___ makes the best cookies."]]},
+ {level:1,name:"Days and months",words:[["Monday","School starts again on ___."],["Friday","On ___ we have a spelling test."],["Saturday","We visit the park on ___."],["January","The year starts in ___."],["February","___ is the shortest month."],["April","It is warm in ___."],["August","Summer holidays are in ___."],["December","The year ends in ___."],["tomorrow","See you ___ morning!"],["yesterday","___ I went to the library."]]},
+ {level:2,name:"Silent letters",words:[["knee","I fell and scraped my ___."],["knight","The ___ wore shiny armour."],["wrong","Oops, that answer is ___."],["wrist","She wears a watch on her ___."],["thumb","Give me a ___ up!"],["lamb","A baby sheep is called a ___."],["climb","Monkeys love to ___ trees."],["listen","Please ___ to the teacher."],["castle","The king lived in a big ___."],["answer","Raise your hand to ___ the question."]]},
+ {level:2,name:"Prefixes and suffixes",words:[["unlock","Use the key to ___ the door."],["unkind","It is ___ to laugh at others."],["replay","Can we ___ that game?"],["preview","We watched a ___ of the new film."],["careful","Be ___ when you cross the road."],["hopeful","I am ___ that it will be sunny."],["helpless","A baby bird is ___ without its mother."],["quickly","The cheetah ran very ___."],["kindness","Thank you for your ___."],["darkness","The owl hunts in the ___."]]},
+ {level:2,name:"Long words",words:[["important","It is ___ to drink water."],["different","Every snowflake is ___."],["remember","Did you ___ your lunch box?"],["together","We built the puzzle ___."],["beautiful","The sunset was ___."],["dangerous","Playing with fire is ___."],["wonderful","We had a ___ day at the zoo."],["adventure","Our trip to the desert was an ___."],["chocolate","I love ___ ice cream."],["library","I borrowed a book from the ___."]]},
+ {level:2,name:"Words with ough and augh",words:[["bought","Mum ___ me a new pencil case."],["brought","He ___ his football to school."],["thought","I ___ it would rain today."],["caught","The goalkeeper ___ the ball."],["taught","My teacher ___ me to read."],["daughter","The queen had one ___."],["through","The train went ___ the tunnel."],["rough","The tree bark felt ___."],["tough","The meat was too ___ to chew."],["cough","Cover your mouth when you ___."]]},
+ {level:2,name:"Words ending in -tion",words:[["action","The film was full of ___."],["station","We waited at the train ___."],["question","Can I ask a ___?"],["nation","The whole ___ cheered for the team."],["lotion","Put sun ___ on your arms."],["section","Read the first ___ of the book."],["fraction","One half is a ___."],["direction","Which ___ is north?"],["attention","Please pay ___ in class."],["invitation","I got an ___ to her party."]]},
+ {level:2,name:"Science words",words:[["planet","Earth is our home ___."],["energy","Food gives us ___."],["magnet","A ___ picks up paper clips."],["liquid","Water is a ___."],["insect","An ant is an ___ with six legs."],["desert","Camels live in the ___."],["oxygen","We breathe in ___."],["habitat","The ocean is a whale's ___."],["skeleton","Your ___ is made of bones."],["volcano","Hot lava came out of the ___."]]},
+ {level:3,name:"Spelling bee words",words:[["necessary","Is it ___ to wear a hat?"],["separate","Keep the red and blue beads ___."],["believe","I ___ in you!"],["receive","Did you ___ my letter?"],["weird","That noise sounded ___."],["height","The doctor measured my ___."],["calendar","Mark the date on the ___."],["rhythm","Clap your hands to the ___."],["guard","A ___ stood at the gate."],["business","My uncle runs a small ___."]]},
+ {level:3,name:"Double letters",words:[["address","Write your ___ on the envelope."],["occasion","A wedding is a special ___."],["suggest","I ___ we play outside."],["occur","Earthquakes can ___ without warning."],["beginning","This is the ___ of the story."],["happened","What ___ at school today?"],["embarrass","Please don't ___ me in front of my friends."],["possible","Anything is ___ if you try."],["success","The school show was a big ___."],["approach","The cat began to ___ the bird."]]},
+ {level:3,name:"Tricky homophones",words:[["piece","May I have a ___ of cake?"],["peace","The two countries made ___."],["weather","The ___ is hot and sunny."],["whether","I don't know ___ to go or stay."],["allowed","Running is not ___ in the hall."],["aloud","Read the poem ___ to the class."],["flour","We need ___ to bake bread."],["flower","A rose is a pretty ___."],["break","Be careful not to ___ the glass."],["brake","Press the ___ to stop the bike."]]},
+ {level:3,name:"Endings -ous and -ture",words:[["famous","The singer is very ___."],["nervous","I felt ___ before my test."],["enormous","An elephant is ___."],["various","The shop sells ___ toys."],["furious","He was ___ when his kite broke."],["picture","I drew a ___ of my family."],["nature","We went on a ___ walk."],["future","I want to be a pilot in the ___."],["creature","A strange ___ lived in the cave."],["temperature","The ___ today is 30 degrees."]]},
+ {level:3,name:"Science and geography",words:[["continent","Africa is a large ___."],["environment","We must protect the ___."],["experiment","We did an ___ with magnets."],["equator","It is hot near the ___."],["atmosphere","Air makes up Earth's ___."],["electricity","Lamps need ___ to work."],["gravity","___ pulls things down to the ground."],["evaporate","Puddles ___ in the sun."],["microscope","We looked at a leaf under a ___."],["population","The ___ of the city is growing."]]},
+ {level:3,name:"Silent and tricky",words:[["island","We sailed to a small ___."],["knowledge","Reading gives you ___."],["scissors","Cut the paper with ___."],["muscle","Exercise makes your ___ stronger."],["whistle","The coach blew his ___."],["guitar","My brother plays the ___."],["design","She will ___ a new poster."],["column","Write the numbers in a ___."],["autumn","Leaves fall in ___."],["doubt","I have no ___ you will win."]]}
 ];
+const LEVELS=[[1,"Level 1","Starter"],[2,"Level 2","Grade 3"],[3,"Level 3","Challenge"]];
 const COLORS=["#e6394a","#0a5cff","#0b8f51","#ff7a00","#7b3fe4","#00a1b3"];
 const KEY="spelltest-v1";
 const $=id=>document.getElementById(id);
@@ -135,7 +155,6 @@ function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 function say(t){try{const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.8;u.lang="en-US";if(voice)u.voice=voice;s.speak(u)}catch(e){}}
 
-const allLists=()=>[...D.school.map(l=>({...l,school:true})),...PRESETS];
 const kidStars=k=>k.stars||0;
 
 function home(){kid=null;
@@ -146,13 +165,16 @@ function home(){kid=null;
  $("toParent").onclick=parentGate;const s=$("setup");if(s)s.onclick=parentGate;
  document.querySelectorAll(".kid").forEach(b=>b.onclick=()=>{kid=D.kids.find(k=>k.id===b.dataset.k);pickList()})}
 
-function pickList(){
+function pickList(){const lv=kid.level||1;
+ const lists=[...D.school.map(l=>({...l,school:true})),...PRESETS.filter(l=>l.level===lv)];
  $("app").innerHTML=`<header><h1>Hi ${esc(kid.name)}!</h1><div class="top"><div class="stars">★ ${kidStars(kid)} stars</div><button class="ghost" id="back">Change name</button></div></header>
+ <h2>Choose your level</h2>
+ <div class="levels">${LEVELS.map(([n,a,b])=>`<button class="lv" data-l="${n}" aria-pressed="${n===lv}"><b>${a}</b><small>${b}</small><span>${"★".repeat(n)}</span></button>`).join("")}</div>
  <h2>Choose your word list</h2>
- <div class="lists">${allLists().map((l,j)=>`<button class="lst ${l.school?"school":""}" data-j="${j}">${l.school?`<span class="tag">From school</span>`:""}<b>${esc(l.name)}</b><small>${l.words.length} words</small></button>`).join("")}</div>`;
+ <div class="lists">${lists.map((l,j)=>`<button class="lst ${l.school?"school":""}" data-j="${j}">${l.school?`<span class="tag">From school</span>`:""}<b>${esc(l.name)}</b><small>${l.words.length} words</small></button>`).join("")}</div>`;
  $("back").onclick=home;
- document.querySelectorAll(".lst").forEach(b=>b.onclick=()=>start(allLists()[+b.dataset.j]))}
-
+ document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>{kid.level=+b.dataset.l;save();pickList()});
+ document.querySelectorAll(".lst").forEach(b=>b.onclick=()=>start(lists[+b.dataset.j]))}
 function start(l,words){list=l;order=shuffle((words||l.words).map(w=>w));i=0;res={};reveal=false;
  $("app").innerHTML=`<header><h1>${esc(l.name)}</h1><div class="top"><div class="stars">★ <span id="starCount">${kidStars(kid)}</span></div><button class="ghost" id="back">Lists</button></div></header>
  <div class="grid"><section class="card" id="practice">
@@ -245,7 +267,7 @@ function pLists(){const B=$("pbody");
  <label class="small" for="lwords" style="display:block;margin-top:12px">One word per line. To add a sentence clue, put a dash after the word and use ___ for the blank.</label>
  <textarea id="lwords" placeholder="ocean - We swam in the ___.&#10;garden&#10;whisper - Please ___ in the library."></textarea>
  <p class="msg bad" id="lmsg" style="font-size:16px"></p><button class="go" type="submit">Save list</button></form></section>
- <section class="card"><h2>School lists</h2>${D.school.length?D.school.map((l,j)=>`<div class="item"><span><b>${esc(l.name)}</b><br><span class="small">${l.words.map(w=>esc(w[0])).join(", ")}</span></span><button class="danger" data-j="${j}">Delete</button></div>`).join(""):`<p class="small">No school lists yet. The ${PRESETS.length} built-in Grade 3 lists are always available.</p>`}</section></div>`;
+ <section class="card"><h2>School lists</h2>${D.school.length?D.school.map((l,j)=>`<div class="item"><span><b>${esc(l.name)}</b><br><span class="small">${l.words.map(w=>esc(w[0])).join(", ")}</span></span><button class="danger" data-j="${j}">Delete</button></div>`).join(""):`<p class="small">No school lists yet. The 18 built-in lists (3 levels) are always available.</p>`}</section></div>`;
  $("lf").onsubmit=e=>{e.preventDefault();const name=$("lname").value.trim()||"School words";
   const rows=$("lwords").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\s+[-–]\s+/);return [p[0].toLowerCase().trim(),p.slice(1).join(" - ").trim()]});
   const bad=rows.filter(r=>!/^[a-z'-]+$/.test(r[0]));
