@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spelling">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-512.png">
+<title>Spelling test</title>
+<meta name="claude:search" content="A spelling practice app for Grade 3 children, made for tablets. Each child taps their name, chooses a word list, hears a word, reads it in a sentence with a blank, and types it as big letter tiles on a handwriting line, earning stars. A PIN-locked parent page adds children and school word lists and shows each child's scores and tricky words. Like a weekly spelling test or spelling bee on lined notebook paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700;800&family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for a child of 8
+   IDEA a school exercise book page: ruled blue lines, red margin, a yellow pencil
+   PICTURE the answer as big letter tiles on a handwriting line, filling as the child types
+   COLOUR paper white, ink navy, ruling blue, margin red, pencil yellow, green for correct
+   TYPE Lexend for headings and tiles + Andika (made for early readers) for text
+   LAYOUT laptop/landscape: practice card left, word list right; portrait: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10182b);--ink:light-dark(#14213d,#eef2ff);--soft:light-dark(#56627f,#a9b4d0);--rule:light-dark(#d6e5fc,#22325a);--margin:light-dark(#e6394a,#ff6b78);--pencil:light-dark(#ffc21a,#ffcf3d);--ok:light-dark(#0b8f51,#3ddc8f);--bad:light-dark(#d92f41,#ff6b78);--card:light-dark(#fffdf5,#16213a);--tile:light-dark(#ffffff,#1d2a48);--line:light-dark(#14213d26,#ffffff26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Andika,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;margin:0;background-image:repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px)}
+.band{max-width:1240px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,22px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));position:relative;min-height:100vh}
+.band::before{content:"";position:fixed;top:0;bottom:0;left:max(calc(5vw - 12px),9px);width:2px;background:var(--margin);opacity:.7}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:20px}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Lexend,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:700 22px/1.2 Lexend,sans-serif;margin:0 0 12px}
+h3{font:700 18px/1.2 Lexend,sans-serif;margin:18px 0 8px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stars{font:700 19px Lexend,sans-serif;display:flex;align-items:center;gap:8px;background:var(--pencil);color:#14213d;border-radius:999px;padding:8px 18px;white-space:nowrap}
+button{font:700 17px Lexend,sans-serif;border:none;border-radius:14px;padding:12px 20px;min-height:50px;cursor:pointer;background:var(--rule);color:var(--ink)}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:4px solid var(--pencil);outline-offset:2px}
+.go{background:var(--ink);color:var(--bg)}
+.yellow{background:var(--pencil);color:#14213d}
+.ghost{background:transparent;border:2px solid var(--line);min-height:44px;padding:8px 14px;font-size:15px}
+.danger{background:transparent;color:var(--bad);border:2px solid var(--bad);min-height:40px;padding:6px 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:0 3px 0 var(--line)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:8px 0 22px}
+.kid{display:flex;align-items:center;gap:16px;text-align:left;padding:20px;border-radius:20px;background:var(--card);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);min-height:110px}
+.av{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 30px Lexend,sans-serif;color:#fff}
+.kid b{display:block;font-size:24px}
+.kid span{font:600 16px Lexend,sans-serif;color:var(--soft)}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.lst{text-align:left;padding:16px 18px;border-radius:16px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;gap:4px;min-height:96px}
+.lst small{font:500 14px Lexend,sans-serif;color:var(--soft)}
+.lst.school{border-color:var(--margin)}
+.tag{align-self:flex-start;font:700 12px Lexend,sans-serif;background:var(--margin);color:#fff;border-radius:6px;padding:2px 8px}
+.count{color:var(--soft);font-size:15px;margin:0 0 6px}
+.clue{font-size:clamp(21px,2.6vw,27px);line-height:1.4;margin:0 0 18px}
+.clue b{display:inline-block;min-width:4em;border-bottom:3px solid var(--margin)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;min-height:96px;align-items:end;padding:20px 4px 10px;margin:20px 0 14px;border-bottom:4px solid var(--ink);position:relative}
+.tiles::after{content:"";position:absolute;left:0;right:0;bottom:34px;border-top:2px dashed var(--margin);opacity:.55;pointer-events:none}
+.t{flex:none;width:clamp(36px,6vw,58px);height:clamp(46px,7.4vw,70px);display:grid;place-items:center;font:800 clamp(24px,4.2vw,40px) Lexend,sans-serif;background:var(--tile);border:2px solid var(--ink);border-radius:10px;box-shadow:0 4px 0 var(--ink);animation:pop .18s ease-out;position:relative;z-index:1}
+.t.empty{border-style:dashed;box-shadow:none;opacity:.35;animation:none}
+.t.ok{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 4px 0 #075c34}
+.t.bad{background:var(--bad);color:#fff;border-color:var(--bad);box-shadow:0 4px 0 #8f1a27}
+@keyframes pop{from{transform:scale(.6)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.t{animation:none}}
+input,textarea{font:16px/1.5 Andika,sans-serif;width:100%;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--tile);color:var(--ink)}
+#answer{font:700 26px Lexend,sans-serif;padding:12px 16px;border-width:3px;border-radius:14px;margin-bottom:12px}
+input:focus,textarea:focus{outline:4px solid var(--pencil);outline-offset:2px}
+textarea{min-height:170px}
+.msg{font:700 20px Lexend,sans-serif;min-height:30px;margin:12px 0 0}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border:2px solid var(--line)}
+.list li.now{border-color:var(--ink);background:var(--rule)}
+.w{font-weight:700;letter-spacing:.02em}
+.mark{font:700 14px Lexend,sans-serif;white-space:nowrap}
+.mark.ok{color:var(--ok)}.mark.bad{color:var(--bad)}
+.small{font-size:14px;color:var(--soft);margin:6px 0 10px}
+.done{text-align:center;padding:6px 0}
+.big{font:800 clamp(56px,10vw,96px)/1 Lexend,sans-serif;margin:8px 0}
+.pin{display:flex;gap:10px;justify-content:center;margin:16px 0}
+.pin span{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink)}
+.pin span.f{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:10px;justify-content:center}
+.pad button{font-size:26px;min-height:64px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font:600 13px Lexend,sans-serif;color:var(--soft)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chipline{display:flex;flex-wrap:wrap;gap:6px}
+.miss{background:var(--rule);border-radius:8px;padding:4px 10px;font-weight:700}
+.miss i{font-style:normal;color:var(--bad);margin-left:6px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:800px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+
+
+<div class="band" id="app"></div>
+
+<script>
+{
+const PRESETS=[
+ {name:"Vowel teams",words:[["rain","Take an umbrella, it might ___ today."],["paint","We used blue ___ for the sky."],["beach","We built a sandcastle at the ___."],["green","Grass and leaves are ___."],["night","The moon shines at ___."],["boat","The ___ floated on the lake."],["snow","Mountains are covered in ___ in winter."],["cloud","A big grey ___ covered the sun."],["house","My ___ has a red door."],["noise","The drums made a loud ___."]]},
+ {name:"Tricky words",words:[["because","I wore a coat ___ it was cold."],["friend","My best ___ sits next to me."],["people","Many ___ came to the party."],["should","You ___ brush your teeth twice a day."],["would","I ___ like some water, please."],["could","She ___ swim when she was five."],["laugh","Funny jokes make me ___."],["enough","Is there ___ cake for everyone?"],["once","___ upon a time, there was a king."],["though","It was sunny, even ___ it was windy."]]},
+ {name:"Word endings",words:[["stories","Grandma tells the best bedtime ___."],["babies","The ___ were sleeping in the nursery."],["boxes","We packed our toys in ___."],["wishes","She blew out the candles and made three ___."],["leaves","The ___ fell off the tree."],["stopped","The bus ___ at the red light."],["hoping","I am ___ to win the race."],["running","The dog is ___ in the park."],["happier","I feel ___ after a good sleep."],["biggest","The whale is the ___ animal in the sea."]]},
+ {name:"Homophones",words:[["right","Raise your ___ hand."],["write","Please ___ your name on the paper."],["hear","Can you ___ the birds singing?"],["here","Come over ___ and sit with me."],["knew","I ___ the answer to the question."],["new","I got ___ shoes for school."],["sea","Fish live in the ___."],["see","I can ___ a rainbow!"],["which","___ book do you want to read?"],["witch","The ___ rode a broom in the story."]]},
+ {name:"Compound words",words:[["birthday","Happy ___! You are nine today."],["rainbow","A ___ has seven colours."],["sometimes","I ___ walk to school."],["everything","She packed ___ in her bag."],["sunflower","The ___ grew taller than me."],["football","We play ___ after school."],["homework","I finish my ___ before dinner."],["playground","The children ran to the ___."],["butterfly","A ___ landed on the flower."],["grandmother","My ___ makes the best cookies."]]},
+ {name:"Days and months",words:[["Monday","School starts again on ___."],["Friday","On ___ we have a spelling test."],["Saturday","We visit the park on ___."],["January","The year starts in ___."],["February","___ is the shortest month."],["April","It is warm in ___."],["August","Summer holidays are in ___."],["December","The year ends in ___."],["tomorrow","See you ___ morning!"],["yesterday","___ I went to the library."]]}
+];
+const COLORS=["#e6394a","#0a5cff","#0b8f51","#ff7a00","#7b3fe4","#00a1b3"];
+const KEY="spelltest-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+let D={pin:"",kids:[],school:[],rounds:[],miss:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.kids)D=Object.assign(D,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+let kid=null,list=null,order=[],i=0,res={},hintN=0,tries=0,reveal=false,ptab="progress",pinBuf="",pinStage="";
+
+/* voice: clearest English voice available on iPad or Android */
+let voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));const pref=["Samantha","Google US English","Karen","Daniel","Moira","Google UK English Female","English United States"];voice=pref.map(p=>vs.find(v=>v.name.includes(p))).find(Boolean)||vs.find(v=>/en[-_]US/i.test(v.lang))||vs[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(t){try{const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.8;u.lang="en-US";if(voice)u.voice=voice;s.speak(u)}catch(e){}}
+
+const allLists=()=>[...D.school.map(l=>({...l,school:true})),...PRESETS];
+const kidStars=k=>k.stars||0;
+
+function home(){kid=null;
+ $("app").innerHTML=`<header><h1>Spelling test</h1><button class="ghost" id="toParent">Parent page 🔒</button></header>
+ <h2>Who is practising today?</h2>
+ ${D.kids.length?`<div class="kids">${D.kids.map((k,j)=>`<button class="kid" data-k="${esc(k.id)}"><span class="av" style="background:${COLORS[j%COLORS.length]}">${esc(k.name[0].toUpperCase())}</span><span><b>${esc(k.name)}</b><span>★ ${kidStars(k)} stars</span></span></button>`).join("")}</div>`
+ :`<div class="card"><p class="clue" style="margin:0 0 14px">Welcome! A grown-up needs to add the children's names first.</p><button class="go" id="setup">Set up on the parent page</button></div>`}`;
+ $("toParent").onclick=parentGate;const s=$("setup");if(s)s.onclick=parentGate;
+ document.querySelectorAll(".kid").forEach(b=>b.onclick=()=>{kid=D.kids.find(k=>k.id===b.dataset.k);pickList()})}
+
+function pickList(){
+ $("app").innerHTML=`<header><h1>Hi ${esc(kid.name)}!</h1><div class="top"><div class="stars">★ ${kidStars(kid)} stars</div><button class="ghost" id="back">Change name</button></div></header>
+ <h2>Choose your word list</h2>
+ <div class="lists">${allLists().map((l,j)=>`<button class="lst ${l.school?"school":""}" data-j="${j}">${l.school?`<span class="tag">From school</span>`:""}<b>${esc(l.name)}</b><small>${l.words.length} words</small></button>`).join("")}</div>`;
+ $("back").onclick=home;
+ document.querySelectorAll(".lst").forEach(b=>b.onclick=()=>start(allLists()[+b.dataset.j]))}
+
+function start(l,words){list=l;order=shuffle((words||l.words).map(w=>w));i=0;res={};reveal=false;
+ $("app").innerHTML=`<header><h1>${esc(l.name)}</h1><div class="top"><div class="stars">★ <span id="starCount">${kidStars(kid)}</span></div><button class="ghost" id="back">Lists</button></div></header>
+ <div class="grid"><section class="card" id="practice">
+  <p class="count" id="count"></p><div id="clue" class="clue"></div>
+  <div class="row" id="helpers"><button class="yellow" id="hearWord" type="button">🔊 Hear word</button><button id="hearSent" type="button">Hear sentence</button><button id="hint" type="button">Hint</button></div>
+  <div class="tiles" id="tiles" aria-hidden="true"></div>
+  <form id="form" autocomplete="off"><input id="answer" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Type the word here" aria-label="Your spelling">
+  <div class="row"><button class="go" type="submit">Check ✓</button><button id="skip" type="button">Skip</button></div></form>
+  <p class="msg" id="msg" aria-live="polite"></p></section>
+ <aside class="card"><h2>Words</h2><p class="small">Words appear once you spell them. Capital letters don't matter.</p><ul class="list" id="list"></ul>
+  <div class="row" style="margin-top:12px"><button class="ghost" id="showAll" type="button">Show all to study</button></div></aside></div>`;
+ $("back").onclick=pickList;
+ $("hearWord").onclick=()=>say(cur()[0]);
+ $("hearSent").onclick=()=>{const [w,s]=cur();say(s?s.replace("___",w):w)};
+ $("hint").onclick=()=>{const w=cur()[0];hintN=Math.min(hintN+1,w.length);$("answer").value=w.slice(0,hintN).toLowerCase();tiles();$("answer").focus()};
+ $("answer").oninput=()=>tiles();
+ $("form").onsubmit=e=>{e.preventDefault();check()};
+ $("skip").onclick=()=>{res[i]=false;i++;next()};
+ $("showAll").onclick=()=>{reveal=!reveal;$("showAll").textContent=reveal?"Hide words":"Show all to study";words()};
+ next()}
+const cur=()=>order[i];
+function next(){hintN=0;tries=0;$("answer").value="";$("msg").textContent="";$("msg").className="msg";
+ if(i>=order.length)return finish();
+ const [w,s]=cur();$("count").textContent=`Word ${i+1} of ${order.length}`;
+ $("clue").innerHTML=s?esc(s).replace("___","<b>&nbsp;</b>"):"Listen and spell the word.";
+ tiles();words();setTimeout(()=>say(w),300);try{$("answer").focus({preventScroll:true})}catch(e){}}
+function tiles(state){const w=cur()[0],v=$("answer").value.trim().toLowerCase();let h="";
+ const lw=w.toLowerCase();for(let k=0;k<Math.max(w.length,v.length);k++){const c=v[k]||"";let cl="t";if(!c)cl+=" empty";if(state&&c)cl+=c===lw[k]?" ok":" bad";h+=`<div class="${cl}">${esc(c)}</div>`}
+ $("tiles").innerHTML=h}
+function words(){$("list").innerHTML=order.map((x,j)=>{const w=x[0],r=res[j];const show=reveal||r!==undefined;
+ return `<li class="${j===i?"now":""}"><span class="w">${show?esc(w):"•".repeat(w.length)}</span><span class="mark ${r?"ok":r===false?"bad":""}">${r?"★ Correct":r===false?"Practise":j===i?"Now":""}</span></li>`}).join("")}
+function check(){const [w]=cur(),v=$("answer").value.trim().toLowerCase();if(!v)return;tiles(true);
+ if(v===w.toLowerCase()){if(res[i]===undefined)res[i]=tries===0&&hintN===0;
+  if(res[i]){kid.stars=(kid.stars||0)+1;save();$("starCount").textContent=kid.stars}
+  $("msg").className="msg ok";$("msg").textContent=res[i]?"Brilliant! ★ You earned a star.":"Well done, you fixed it!";words();i++;setTimeout(next,1400)}
+ else{tries++;res[i]=false;$("msg").className="msg bad";
+  if(tries<2){$("msg").textContent="Almost! Fix the red letters and try again.";say(w)}
+  else{$("msg").textContent=`It is spelled: ${w.toUpperCase().split("").join(" ")}. Type it once to practise.`;say(w.split("").join(", "))}
+  words()}}
+function finish(){const good=order.filter((_,j)=>res[j]).length,miss=order.filter((_,j)=>!res[j]);
+ D.rounds.push({kid:kid.id,list:list.name,date:today(),score:good,total:order.length});
+ const m=D.miss[kid.id]=D.miss[kid.id]||{};miss.forEach(x=>m[x[0]]=(m[x[0]]||0)+1);save();
+ $("count").textContent="All done!";$("tiles").innerHTML="";$("form").hidden=true;$("helpers").hidden=true;
+ $("clue").innerHTML=`<div class="done"><div class="big">${good} / ${order.length}</div>${good===order.length?"Perfect score! You are a spelling star.":good>=order.length*.7?"Great work! Let's practise the tricky ones.":"Good try! Practice makes perfect."}</div>`;
+ $("msg").className="msg";$("msg").innerHTML=`<div class="row" style="justify-content:center">${miss.length?`<button class="go" id="again">Practise ${miss.length} missed word${miss.length>1?"s":""}</button>`:""}<button id="other">Choose another list</button></div>`;
+ const a=$("again");if(a)a.onclick=()=>start(list,miss);$("other").onclick=pickList;reveal=true;words()}
+
+/* parent page */
+function parentGate(){pinBuf="";pinStage=D.pin?"enter":"new";drawPin()}
+function drawPin(err){
+ const title=pinStage==="new"?"Create a 4-digit parent PIN":pinStage==="confirm"?"Type the PIN again":"Parent PIN";
+ $("app").innerHTML=`<header><h1>Parent page</h1><button class="ghost" id="back">Back</button></header>
+ <div class="card" style="max-width:420px;margin:0 auto;text-align:center"><h2>${title}</h2>
+ <div class="pin">${[0,1,2,3].map(k=>`<span class="${k<pinBuf.length?"f":""}"></span>`).join("")}</div>
+ <p class="msg bad" style="min-height:26px;font-size:16px">${err||""}</p>
+ <div class="pad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(n=>n===""?"<span></span>":`<button data-n="${n}">${n}</button>`).join("")}</div></div>`;
+ $("back").onclick=home;
+ document.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>{const n=b.dataset.n;
+  if(n==="⌫"){pinBuf=pinBuf.slice(0,-1);return drawPin()}
+  if(pinBuf.length<4)pinBuf+=n;
+  if(pinBuf.length<4)return drawPin();
+  if(pinStage==="enter"){if(pinBuf===D.pin)return parent();pinBuf="";return drawPin("Wrong PIN, try again.")}
+  if(pinStage==="new"){window._p=pinBuf;pinBuf="";pinStage="confirm";return drawPin()}
+  if(pinBuf===window._p){D.pin=pinBuf;save();return parent()}
+  pinBuf="";pinStage="new";drawPin("The two PINs did not match. Start again.")})}
+function parent(){
+ const tabs=[["progress","Progress"],["kids","Children"],["lists","School word lists"],["settings","Settings"]];
+ $("app").innerHTML=`<header><h1>Parent page</h1><button class="go" id="back">Done</button></header>
+ <div class="tabs">${tabs.map(([k,n])=>`<button class="ghost" data-t="${k}" aria-pressed="${ptab===k}">${n}</button>`).join("")}</div><div id="pbody"></div>`;
+ $("back").onclick=home;
+ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ptab=b.dataset.t;parent()});
+ ({progress:pProgress,kids:pKids,lists:pLists,settings:pSettings})[ptab]()}
+function pProgress(){const B=$("pbody");
+ if(!D.kids.length){B.innerHTML=`<div class="card"><p>No children yet. Add them on the Children tab.</p></div>`;return}
+ B.innerHTML=`<div class="two">${D.kids.map((k,j)=>{const r=D.rounds.filter(x=>x.kid===k.id).slice().reverse();const m=Object.entries(D.miss[k.id]||{}).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  const tot=r.reduce((s,x)=>s+x.total,0),got=r.reduce((s,x)=>s+x.score,0);
+  return `<section class="card"><div class="item" style="padding-top:0"><span class="top"><span class="av" style="width:48px;height:48px;font-size:22px;background:${COLORS[j%COLORS.length]}">${esc(k.name[0].toUpperCase())}</span><b style="font-size:22px">${esc(k.name)}</b></span><span class="stars">★ ${kidStars(k)}</span></div>
+  <p class="small">${r.length} round${r.length===1?"":"s"} played · ${tot?Math.round(got/tot*100):0}% right first time</p>
+  <h3>Words to practise</h3>${m.length?`<div class="chipline">${m.map(([w,c])=>`<span class="miss">${esc(w)}<i>×${c}</i></span>`).join("")}</div>`:`<p class="small">None yet.</p>`}
+  <h3>Recent rounds</h3>${r.length?`<div class="scroll"><table><thead><tr><th>Date</th><th>List</th><th>Score</th></tr></thead><tbody>${r.slice(0,12).map(x=>`<tr><td class="n">${esc(x.date)}</td><td>${esc(x.list)}</td><td class="n">${x.score} / ${x.total}</td></tr>`).join("")}</tbody></table></div>`:`<p class="small">No rounds yet.</p>`}</section>`}).join("")}</div>`}
+function pKids(){const B=$("pbody");
+ B.innerHTML=`<div class="two"><section class="card"><h2>Add a child</h2><form id="kf" class="row"><input id="kname" placeholder="Child's name" maxlength="20" style="flex:1 1 200px"><button class="go" type="submit">Add</button></form></section>
+ <section class="card"><h2>Children</h2>${D.kids.length?D.kids.map(k=>`<div class="item"><b>${esc(k.name)}</b><button class="danger" data-del="${esc(k.id)}">Remove</button></div>`).join(""):`<p class="small">No children yet.</p>`}
+ <p class="small" id="kmsg"></p></section></div>`;
+ $("kf").onsubmit=e=>{e.preventDefault();const n=$("kname").value.trim();if(!n)return;D.kids.push({id:"k"+Date.now(),name:n,stars:0});save();pKids()};
+ B.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.sure){D.kids=D.kids.filter(k=>k.id!==b.dataset.del);D.rounds=D.rounds.filter(r=>r.kid!==b.dataset.del);delete D.miss[b.dataset.del];save();pKids()}else{b.dataset.sure=1;b.textContent="Tap again to remove"}})}
+function pLists(){const B=$("pbody");
+ B.innerHTML=`<div class="two"><section class="card"><h2>Add this week's school words</h2>
+ <form id="lf"><label class="small" for="lname">List name</label><input id="lname" placeholder="e.g. Week 14" maxlength="30">
+ <label class="small" for="lwords" style="display:block;margin-top:12px">One word per line. To add a sentence clue, put a dash after the word and use ___ for the blank.</label>
+ <textarea id="lwords" placeholder="ocean - We swam in the ___.&#10;garden&#10;whisper - Please ___ in the library."></textarea>
+ <p class="msg bad" id="lmsg" style="font-size:16px"></p><button class="go" type="submit">Save list</button></form></section>
+ <section class="card"><h2>School lists</h2>${D.school.length?D.school.map((l,j)=>`<div class="item"><span><b>${esc(l.name)}</b><br><span class="small">${l.words.map(w=>esc(w[0])).join(", ")}</span></span><button class="danger" data-j="${j}">Delete</button></div>`).join(""):`<p class="small">No school lists yet. The ${PRESETS.length} built-in Grade 3 lists are always available.</p>`}</section></div>`;
+ $("lf").onsubmit=e=>{e.preventDefault();const name=$("lname").value.trim()||"School words";
+  const rows=$("lwords").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\s+[-–]\s+/);return [p[0].toLowerCase().trim(),p.slice(1).join(" - ").trim()]});
+  const bad=rows.filter(r=>!/^[a-z'-]+$/.test(r[0]));
+  if(!rows.length)return $("lmsg").textContent="Add at least one word.";
+  if(bad.length)return $("lmsg").textContent=`Check these lines: ${bad.map(r=>r[0]).join(", ")}. Use one word per line.`;
+  D.school.unshift({name,words:rows.map(([w,s])=>[w,s&&!s.includes("___")?s+" (___)":s])});save();pLists()};
+ B.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{if(b.dataset.sure){D.school.splice(+b.dataset.j,1);save();pLists()}else{b.dataset.sure=1;b.textContent="Tap again to delete"}})}
+function pSettings(){const B=$("pbody");
+ B.innerHTML=`<div class="two"><section class="card"><h2>Parent PIN</h2><p class="small">Change the 4-digit PIN that opens this page.</p><button id="cpin">Change PIN</button></section>
+ <section class="card"><h2>Start fresh</h2><p class="small">Clear all stars, scores and practice words. Children and school lists stay.</p><button class="danger" id="wipe">Clear scores</button></section>
+ <section class="card"><h2>Test the voice</h2><p class="small">Voice in use: ${esc(voice?voice.name:"tablet default")}. If it is silent, check the tablet is not on mute.</p><button class="yellow" id="tv">🔊 Play “butterfly”</button></section></div>`;
+ $("cpin").onclick=()=>{pinBuf="";pinStage="new";drawPin()};
+ $("tv").onclick=()=>say("butterfly");
+ $("wipe").onclick=e=>{const b=e.target;if(b.dataset.sure){D.rounds=[];D.miss={};D.kids.forEach(k=>k.stars=0);save();b.textContent="Cleared ✓"}else{b.dataset.sure=1;b.textContent="Tap again to clear"}}}
+
+home();
+}
+</script>
+
+</body>
+</html>
